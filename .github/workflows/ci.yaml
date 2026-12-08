@@ -10,13 +10,26 @@ permissions:
 
 jobs:
     checks:
-        name: "Tesztek és statikus ellenőrzés (PHP ${{ matrix.php }}, Symfony ${{ matrix.symfony }})"
+        name: "Tesztek és statikus ellenőrzés (PHP ${{ matrix.php }}, Sylius ${{ matrix.sylius }}, Symfony ${{ matrix.symfony }})"
         runs-on: ubuntu-latest
         strategy:
             fail-fast: false
             matrix:
-                php: ['8.4']
-                symfony: ['7.4.*', '8.1.*']
+                # A támogatott sorok: Sylius 2.2 és 2.3, Symfony 7.4 LTS és
+                # 8.2 (a 2.2-es Sylius Symfony 8-at nem enged).
+                include:
+                    - php: '8.4'
+                      sylius: '~2.2.0'
+                      symfony: '7.4.*'
+                    - php: '8.4'
+                      sylius: '~2.3.0'
+                      symfony: '7.4.*'
+                    - php: '8.4'
+                      sylius: '~2.3.0'
+                      symfony: '8.2.*'
+                    - php: '8.6'
+                      sylius: '~2.3.0'
+                      symfony: '8.2.*'
         steps:
             - uses: actions/checkout@v4
 
@@ -25,11 +38,16 @@ jobs:
                   php-version: ${{ matrix.php }}
                   coverage: none
 
+            # A vendor előtt fut: a manifest érvényessége nem igényel telepítést.
+            - name: A composer.json érvényessége
+              run: composer validate --strict
+
             # A Sylius a Symfony-t közvetve húzza be, ezért a keretrendszert
             # és a kernelt is rögzítjük, nem csak a közvetlen függőségeket.
-            - name: Symfony ${{ matrix.symfony }} rögzítése
+            - name: Sylius ${{ matrix.sylius }} és Symfony ${{ matrix.symfony }} rögzítése
               run: >-
                   composer require --no-update
+                  "sylius/sylius:${{ matrix.sylius }}"
                   "symfony/dependency-injection:${{ matrix.symfony }}"
                   "symfony/http-client:${{ matrix.symfony }}"
                   "symfony/framework-bundle:${{ matrix.symfony }}"
@@ -38,6 +56,11 @@ jobs:
                   "symfony/console:${{ matrix.symfony }}"
 
             - uses: ramsey/composer-install@v3
+              with:
+                  dependency-versions: highest
+
+            - name: A feloldott kulcsverziók
+              run: composer show --no-ansi | grep -E '^(codeconjure/|sylius/sylius |symfony/http-kernel )'
 
             - name: Unit tesztek
               run: vendor/bin/phpunit
