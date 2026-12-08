@@ -5,12 +5,12 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "codeconjure/simplepay": "dev-main",
-        "codeconjure/simplepay-payum": "dev-main",
+        "codeconjure/simplepay": "^0.1",
+        "codeconjure/simplepay-payum": "^0.1",
         "nyholm/psr7": "^1.8",
-        "sylius/sylius": "^2.1",
-        "symfony/dependency-injection": "^7.2 || ^8.0",
-        "symfony/http-client": "^7.2 || ^8.0"
+        "sylius/sylius": "^2.2",
+        "symfony/dependency-injection": "^7.4 || ^8.0",
+        "symfony/http-client": "^7.4 || ^8.0"
     },
     "require-dev": {
         "php-http/mock-client": "^1.6",
@@ -37,7 +37,5 @@
             "symfony/flex": false,
             "symfony/thanks": false
         }
-    },
-    "minimum-stability": "dev",
-    "prefer-stable": true
+    }
 }
